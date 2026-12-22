@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Вход — Authorization Server{% endblock %}
+{% block content %}
+<h1>Вход в Authorization Server</h1>
+<p class="muted">Аутентификация пользователя для выдачи OAuth 2.0 / OIDC токенов</p>
+
+{% if error %}
+    <div class="alert error">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+
+    <label for="username">Логин</label>
+    <input id="username" type="text" name="username" value="{{ username or '' }}"
+           autocomplete="username" maxlength="64" required autofocus>
+
+    <label for="password">Пароль</label>
+    <input id="password" type="password" name="password"
+           autocomplete="current-password" maxlength="72" required>
+
+    <div class="actions">
+        <button class="btn-primary" type="submit">Войти</button>
+    </div>
+</form>
+
+<p class="hint">Учебные пользователи: <code>admin</code>, <code>manager</code>, <code>user</code>.
+    Пароли задаются в <code>.env</code> и хранятся в базе только в виде bcrypt-хешей.</p>
+{% endblock %}

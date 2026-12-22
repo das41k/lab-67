@@ -1,0 +1,190 @@
+{
+  "info": {
+    "_postman_id": "5f8a1b7e-4c8b-4f0e-9a61-lab5orders01",
+    "name": "Lab5 — OAuth 2.0 PKCE + Orders API",
+    "description": "Коллекция для проверки Authorization Server (9000) и Resource Server (8081). Настройте OAuth 2.0 в корне коллекции и нажмите Get New Access Token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth2",
+    "oauth2": [
+      { "key": "tokenName", "value": "Lab5 Access Token", "type": "string" },
+      { "key": "grant_type", "value": "authorization_code_with_pkce", "type": "string" },
+      { "key": "authUrl", "value": "http://127.0.0.1:9000/oauth2/authorize", "type": "string" },
+      { "key": "accessTokenUrl", "value": "http://127.0.0.1:9000/oauth2/token", "type": "string" },
+      { "key": "clientId", "value": "university-client", "type": "string" },
+      { "key": "clientSecret", "value": "", "type": "string" },
+      { "key": "scope", "value": "openid profile api.read", "type": "string" },
+      { "key": "redirect_uri", "value": "https://oauth.pstmn.io/v1/callback", "type": "string" },
+      { "key": "challengeAlgorithm", "value": "S256", "type": "string" },
+      { "key": "addTokenTo", "value": "header", "type": "string" },
+      { "key": "tokenType", "value": "Bearer", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "authUrl", "value": "http://127.0.0.1:9000" },
+    { "key": "resourceUrl", "value": "http://127.0.0.1:8081" }
+  ],
+  "item": [
+    {
+      "name": "Public (без токена)",
+      "item": [
+        {
+          "name": "GET /api/public/info",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/public/info", "host": ["{{resourceUrl}}"], "path": ["api", "public", "info"] }
+          }
+        },
+        {
+          "name": "GET /api/public/catalog",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/public/catalog", "host": ["{{resourceUrl}}"], "path": ["api", "public", "catalog"] }
+          }
+        },
+        {
+          "name": "GET /api/user/profile — без токена (ожидается 401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/user/profile", "host": ["{{resourceUrl}}"], "path": ["api", "user", "profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile and roles",
+      "item": [
+        {
+          "name": "GET /api/user/profile (любая роль)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/user/profile", "host": ["{{resourceUrl}}"], "path": ["api", "user", "profile"] }
+          }
+        },
+        {
+          "name": "GET /api/manager/reports (MANAGER/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/manager/reports", "host": ["{{resourceUrl}}"], "path": ["api", "manager", "reports"] }
+          }
+        },
+        {
+          "name": "GET /api/admin/users (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/admin/users", "host": ["{{resourceUrl}}"], "path": ["api", "admin", "users"] }
+          }
+        },
+        {
+          "name": "PATCH /api/admin/users/user/status (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"is_active\": true }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{resourceUrl}}/api/admin/users/user/status", "host": ["{{resourceUrl}}"], "path": ["api", "admin", "users", "user", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET /api/products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/products", "host": ["{{resourceUrl}}"], "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "POST /api/products (MANAGER/ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman test product\",\n  \"description\": \"Создан из Postman\",\n  \"price\": \"1990.00\",\n  \"stock\": 10\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{resourceUrl}}/api/products", "host": ["{{resourceUrl}}"], "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "PATCH /api/products/1 (MANAGER/ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"price\": \"75990.00\", \"stock\": 15 }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{resourceUrl}}/api/products/1", "host": ["{{resourceUrl}}"], "path": ["api", "products", "1"] }
+          }
+        },
+        {
+          "name": "DELETE /api/products/1 (MANAGER/ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/products/1", "host": ["{{resourceUrl}}"], "path": ["api", "products", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "GET /api/orders (USER — только свои; MANAGER/ADMIN — все)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/orders", "host": ["{{resourceUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "POST /api/orders (создать заказ)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"product_id\": 1, \"quantity\": 1 }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{resourceUrl}}/api/orders", "host": ["{{resourceUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "GET /api/orders/1 (владелец или MANAGER/ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/orders/1", "host": ["{{resourceUrl}}"], "path": ["api", "orders", "1"] }
+          }
+        },
+        {
+          "name": "POST /api/orders/1/cancel (владелец или MANAGER/ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{resourceUrl}}/api/orders/1/cancel", "host": ["{{resourceUrl}}"], "path": ["api", "orders", "1", "cancel"] }
+          }
+        },
+        {
+          "name": "PATCH /api/orders/1/status (MANAGER/ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"PROCESSING\" }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{resourceUrl}}/api/orders/1/status", "host": ["{{resourceUrl}}"], "path": ["api", "orders", "1", "status"] }
+          }
+        }
+      ]
+    }
+  ]
+}

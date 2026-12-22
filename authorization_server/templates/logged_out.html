@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Выход выполнен{% endblock %}
+{% block content %}
+<div class="success-icon">✓</div>
+<h1>Вы вышли из Authorization Server</h1>
+<p class="muted">Сессия браузера очищена. Ранее выданные Access Token продолжают действовать до истечения срока <code>exp</code>.</p>
+<a href="/login">Войти снова</a>
+{% endblock %}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Локальные секреты и сгенерированные артефакты (не публиковать)
+.env
+.env.*
+!.env.example
+authorization_server/keys/
+*.p12
+*.db
+*.sqlite3
+*.log

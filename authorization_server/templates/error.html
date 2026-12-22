@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Ошибка авторизации{% endblock %}
+{% block content %}
+<h1>Ошибка запроса авторизации</h1>
+<div class="alert error"><strong>{{ error }}</strong>: {{ description }}</div>
+<p class="muted">
+    Запрос отклонён. Проверьте <code>client_id</code>, зарегистрированный
+    <code>redirect_uri</code>, <code>response_type</code>, <code>scope</code> и параметры PKCE
+    (<code>code_challenge</code>, <code>code_challenge_method=S256</code>).
+</p>
+<a href="/">На главную</a>
+{% endblock %}

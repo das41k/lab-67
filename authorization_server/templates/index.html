@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Authorization Server — OAuth 2.0 / OIDC{% endblock %}
+{% block content %}
+<h1>Authorization Server</h1>
+<p class="muted">Учебный сервер авторизации OAuth 2.0 / OpenID Connect (Authorization Code + PKCE)</p>
+
+{% if username %}
+    <div class="alert ok">Вы вошли как <strong>{{ username }}</strong> (роль {{ role }}).</div>
+{% else %}
+    <div class="alert ok">Вы не аутентифицированы.</div>
+{% endif %}
+
+<h2>Служебные адреса</h2>
+<dl class="kv">
+    <dt>Issuer</dt><dd><code>{{ issuer }}</code></dd>
+    <dt>Authorization</dt><dd><code>/oauth2/authorize</code></dd>
+    <dt>Token</dt><dd><code>/oauth2/token</code></dd>
+    <dt>JWKS</dt><dd><code>/oauth2/jwks</code></dd>
+    <dt>OIDC discovery</dt><dd><code>/.well-known/openid-configuration</code></dd>
+    <dt>Swagger UI</dt><dd><a href="/docs">/docs</a></dd>
+</dl>
+
+<div class="links">
+    {% if username %}
+        <a href="/logout">Выйти из сессии Authorization Server</a>
+    {% else %}
+        <a href="/login">Перейти к форме входа</a>
+    {% endif %}
+</div>
+{% endblock %}

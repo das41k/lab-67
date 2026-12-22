@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение доступа — Authorization Server{% endblock %}
+{% block content %}
+<h1>Подтверждение доступа</h1>
+<p class="muted">
+    Пользователь <strong>{{ user.username }}</strong> (роль {{ user.role }}) запрашивает доступ
+    для клиента <code>{{ client_id }}</code>.
+</p>
+
+<h2>Запрашиваемые полномочия</h2>
+<ul class="scopes">
+    {% for scope, description in scopes %}
+        <li>
+            <strong>{{ scope }}</strong>
+            <span>{{ description }}</span>
+        </li>
+    {% endfor %}
+</ul>
+
+<form method="post" action="/oauth2/consent">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for name, value in hidden_params.items() %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+
+    <div class="actions">
+        <button class="btn-primary" type="submit" name="decision" value="approve">Разрешить</button>
+        <button class="btn-secondary" type="submit" name="decision" value="deny">Отклонить</button>
+    </div>
+</form>
+{% endblock %}
