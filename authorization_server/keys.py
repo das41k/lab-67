@@ -57,7 +57,9 @@ class KeyManager:
             return private_key
 
         path.parent.mkdir(parents=True, exist_ok=True)
-        private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        # RSA 3072 бит (CWE-326 Inadequate Encryption Strength): 2048 бит допустимы
+        # только для поддержки унаследованных ключей (находка Semgrep).
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 
         subject = x509.Name(
             [x509.NameAttribute(NameOID.COMMON_NAME, "lab5-authorization-server")]

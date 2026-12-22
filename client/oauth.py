@@ -29,6 +29,24 @@ class OAuthError(Exception):
     """Ошибка прохождения OAuth-потока или обращения к серверу."""
 
 
+# Исходящие запросы разрешены только по схемам http/https: urllib поддерживает
+# file:// и произвольные схемы обработчиков, поэтому URL проверяется перед
+# открытием (Bandit B310, Semgrep dynamic-urllib-use-detected, CWE-918).
+ALLOWED_URL_SCHEMES = ("http", "https")
+_opener = urllib.request.build_opener()
+
+
+def validate_url_scheme(url: str) -> str:
+    """Проверяет схему URL (http/https) и возвращает его; иначе OAuthError."""
+    scheme = (urllib.parse.urlsplit(url).scheme or "").lower()
+    if scheme not in ALLOWED_URL_SCHEMES:
+        raise OAuthError(
+            f"Недопустимая схема URL: {scheme or '(не указана)'}; "
+            "разрешены только http и https"
+        )
+    return url
+
+
 # ---------- PKCE и параметры запроса авторизации ----------
 
 def generate_pkce() -> tuple[str, str]:
@@ -195,8 +213,9 @@ def exchange_code_for_token(
             "code_verifier": code_verifier,
         }
     ).encode("utf-8")
+    token_url = validate_url_scheme(f"{AUTH_BASE_URL}/oauth2/token")
     request = urllib.request.Request(
-        f"{AUTH_BASE_URL}/oauth2/token",
+        token_url,
         data=body,
         method="POST",
         headers={
@@ -205,7 +224,7 @@ def exchange_code_for_token(
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with _opener.open(request, timeout=15) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", errors="replace")
@@ -358,7 +377,7 @@ def api_request(
     timeout: float = 15.0,
 ) -> ApiResponse:
     """Запрос к Resource Server. Возвращает статус и тело даже для ответов 4xx/5xx."""
-    url = f"{RESOURCE_BASE_URL}{path}"
+    url = validate_url_scheme(f"{RESOURCE_BASE_URL}{path}")
     headers = {"Accept": "application/json"}
     data = None
     if json_body is not None:
@@ -369,7 +388,7 @@ def api_request(
 
     request = urllib.request.Request(url, data=data, headers=headers, method=method.upper())
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _opener.open(request, timeout=timeout) as response:
             status_code = response.status
             raw_text = response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:

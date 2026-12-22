@@ -36,15 +36,17 @@ class Settings(BaseSettings):
     auth_code_ttl_seconds: int = 120
     session_ttl_minutes: int = 30
 
-    # Сессия браузера (подписанная cookie)
-    session_secret: SecretStr = SecretStr(
-        "dev-only-session-secret-change-me-in-env-file-0123456789abcdef"
-    )
+    # Сессия браузера (подписанная cookie).
+    # Секрет сессии и пароль хранилища ключей — обязательные секреты: они задаются
+    # только через .env/окружение и не имеют значений по умолчанию в исходном коде.
+    # Ранее захардкоженный секрет по умолчанию позволял подписать cookie сессии
+    # и пройти вход без пароля (CWE-798, CWE-1188) — подтверждено SAST и PoC.
+    session_secret: SecretStr
     session_cookie_secure: bool = False
 
     # RSA-ключ подписи JWT, хранится в PKCS#12
     keystore_path: Path = BASE_DIR / "keys" / "auth_signing_key.p12"
-    keystore_password: SecretStr = SecretStr("change-me-keystore-password")
+    keystore_password: SecretStr
     key_id: str = "lab5-auth-signing-key-1"
 
     # Учётные записи для первичного заполнения БД
@@ -56,6 +58,17 @@ class Settings(BaseSettings):
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
         return value.rstrip("/")
+
+    @field_validator("session_secret", "keystore_password")
+    @classmethod
+    def _reject_weak_secrets(cls, value: SecretStr) -> SecretStr:
+        """Запрещает пустые и слишком короткие секреты (fail-fast при запуске)."""
+        secret = value.get_secret_value()
+        if not secret.strip():
+            raise ValueError("Секрет не должен быть пустым — задайте случайное значение в .env")
+        if len(secret) < 16:
+            raise ValueError("Секрет слишком короткий — используйте не менее 16 символов")
+        return value
 
     @field_validator("keystore_path")
     @classmethod

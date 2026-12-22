@@ -10,15 +10,31 @@ from __future__ import annotations
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 AUTH = "http://127.0.0.1:9000"
 RESOURCE = "http://127.0.0.1:8081"
 
+# URL открывается только по схемам http/https: urllib поддерживает file:// и
+# прочие схемы (Bandit B310, Semgrep dynamic-urllib-use-detected, CWE-918).
+ALLOWED_URL_SCHEMES = ("http", "https")
+_opener = urllib.request.build_opener()
+
+
+def _validate_url_scheme(url: str) -> str:
+    scheme = (urllib.parse.urlsplit(url).scheme or "").lower()
+    if scheme not in ALLOWED_URL_SCHEMES:
+        raise ValueError(
+            f"Недопустимая схема URL: {scheme or '(не указана)'}; разрешены только http и https"
+        )
+    return url
+
 
 def get(url: str) -> tuple[int, dict]:
+    _validate_url_scheme(url)
     try:
-        with urllib.request.urlopen(url, timeout=5) as response:
+        with _opener.open(url, timeout=5) as response:
             return response.status, json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         return exc.code, json.loads(exc.read().decode("utf-8"))
